@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2f6fdd" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Study Loop" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Study Loop</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">SL</div>
+          <div>
+            <p class="eyebrow">中1の小さな習慣</p>
+            <h1>Study Loop</h1>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="画面切り替え">
+          <button class="nav-button is-active" data-view="home">今日</button>
+          <button class="nav-button" data-view="quiz">問題</button>
+          <button class="nav-button" data-view="play">遊び時間</button>
+          <button class="nav-button" data-view="settings">約束</button>
+        </nav>
+
+        <div class="sidebar-panel">
+          <p class="panel-label">今日の考え方</p>
+          <p>まず座る。10分やる。できたら少し伸ばす。</p>
+        </div>
+      </aside>
+
+      <main>
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">今日のループ</p>
+            <h2 id="todayTitle">まず10分、座って始めよう</h2>
+          </div>
+          <div class="status-strip">
+            <div>
+              <span id="focusMinutes">0</span>
+              <small>勉強分</small>
+            </div>
+            <div>
+              <span id="playMinutes">0</span>
+              <small>遊び分</small>
+            </div>
+            <div>
+              <span id="streakDays">0</span>
+              <small>連続日</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="view is-visible" id="home-view">
+          <div class="home-layout">
+            <article class="achievement-panel wide-panel">
+              <div>
+                <p class="card-label">今日の状態</p>
+                <h3 id="achievementTitle">今日の一歩を作ろう</h3>
+                <p id="achievementMessage">10分座れたら、その日はもう前に進んでいます。</p>
+              </div>
+              <div class="badge-stack" aria-label="現在のバッジ">
+                <span id="badgeName">スタート</span>
+                <strong id="totalSessions">0回</strong>
+              </div>
+            </article>
+
+            <article class="wide-panel mission-panel">
+              <p class="card-label">今日の自学ミッション</p>
+              <div class="mission-steps">
+                <div class="mission-step">
+                  <strong>1. 範囲を決める</strong>
+                  <span>ページ、問題番号、単語数を小さく決める。</span>
+                </div>
+                <div class="mission-step">
+                  <strong>2. 問題にする</strong>
+                  <span>見るだけで終わらせず、思い出す形にする。</span>
+                </div>
+                <div class="mission-step">
+                  <strong>3. 10分進める</strong>
+                  <span>寝ながらではなく、机か音読か歩き暗記。</span>
+                </div>
+                <div class="mission-step">
+                  <strong>4. 記録する</strong>
+                  <span>自力OK、説明できる、もう一回を選ぶ。</span>
+                </div>
+              </div>
+              <div class="mission-actions">
+                <button class="secondary-action" data-view-jump="quiz">問題を作る</button>
+                <button class="ghost-action" data-focus-goal="true">範囲を入れる</button>
+              </div>
+            </article>
+
+            <article class="wide-panel effort-panel">
+              <div class="section-split">
+                <div>
+                  <p class="card-label">今日のがんばり</p>
+                  <div id="effortGrid" class="effort-grid"></div>
+                </div>
+                <div class="parent-summary">
+                  <p class="card-label">親に見せるまとめ</p>
+                  <textarea id="parentSummary" rows="5" readonly></textarea>
+                  <button class="ghost-action" id="copySummary">コピー</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="start-panel">
+              <p class="card-label">集中タイマー</p>
+              <div class="next-chip">次のおすすめ <strong id="nextMinutes">10分</strong></div>
+              <div class="timer-ring" aria-live="polite">
+                <svg viewBox="0 0 220 220" role="img" aria-label="勉強タイマー">
+                  <circle class="ring-bg" cx="110" cy="110" r="94"></circle>
+                  <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="94"></circle>
+                </svg>
+                <div class="timer-face">
+                  <span id="timerTime">10:00</span>
+                  <small id="timerMode">まだ始めていない</small>
+                </div>
+              </div>
+
+              <div class="minute-choices" aria-label="勉強時間を選ぶ">
+                <button class="choice-button is-selected" data-minutes="10">10分</button>
+                <button class="choice-button" data-minutes="15">15分</button>
+                <button class="choice-button" data-minutes="20">20分</button>
+              </div>
+
+              <div class="timer-controls">
+                <button class="primary-action" id="startTimer">スタート</button>
+                <button class="ghost-action" id="pauseTimer">止める</button>
+                <button class="ghost-action" id="resetTimer">戻す</button>
+              </div>
+            </article>
+
+            <article class="light-panel">
+              <p class="card-label">記録する内容</p>
+              <div class="subject-pills" aria-label="科目を選ぶ">
+                <button class="pill is-selected" data-subject="数学">数学</button>
+                <button class="pill" data-subject="英語">英語</button>
+                <button class="pill" data-subject="国語">国語</button>
+                <button class="pill" data-subject="理科">理科</button>
+                <button class="pill" data-subject="社会">社会</button>
+                <button class="pill" data-subject="その他">その他</button>
+              </div>
+
+              <div class="tiny-input-row">
+                <label for="tinyGoal">やる範囲</label>
+                <input id="tinyGoal" type="text" maxlength="48" placeholder="例: 数学ワーク p.24 1〜5 / 英単語10個" />
+              </div>
+
+              <div>
+                <p class="mini-label">終わったら自力チェック</p>
+                <div class="mastery-pills" aria-label="自力チェック">
+                  <button class="pill is-selected" data-mastery="self">自力OK</button>
+                  <button class="pill" data-mastery="explain">説明できる</button>
+                  <button class="pill" data-mastery="review">もう一回</button>
+                </div>
+              </div>
+
+              <div>
+                <p class="mini-label">勉強の姿勢</p>
+                <div class="posture-pills" aria-label="勉強姿勢">
+                  <button class="pill is-selected" data-posture="desk">机で座る</button>
+                  <button class="pill" data-posture="stand">立って音読</button>
+                  <button class="pill" data-posture="move">歩いて暗記</button>
+                </div>
+                <p class="fine-print">寝ながら勉強しない。眠いときは短くやるか、休んでから机に戻る。</p>
+              </div>
+
+              <div class="nudge-box">
+                <strong>自学のコツ</strong>
+                <span>答えを見る前に1回考える。終わったら「何も見ずにできるか」を見る。</span>
+              </div>
+
+              <div class="finish-row">
+                <button class="secondary-action" id="finishSession">記録する</button>
+                <button class="ghost-action" id="noticedButton">気がそれた</button>
+              </div>
+              <p class="fine-print" id="noticingText">気がそれたら、責めずに「気づいた」とだけ記録します。</p>
+            </article>
+
+            <article class="wide-panel">
+              <p class="card-label">今週の見える化</p>
+              <div id="weekGrid" class="week-grid" aria-label="今週の勉強記録"></div>
+            </article>
+
+            <article>
+              <p class="card-label">今日の記録</p>
+              <div id="todayLog" class="history-list"></div>
+            </article>
+
+            <article>
+              <p class="card-label">もう一回リスト</p>
+              <div id="reviewLog" class="history-list"></div>
+            </article>
+
+            <article class="wide-panel">
+              <p class="card-label">気づき</p>
+              <div id="noticeLog" class="history-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="quiz-view">
+          <div class="quiz-layout">
+            <article class="wide-panel quiz-hero">
+              <div>
+                <p class="card-label">見るだけ禁止</p>
+                <h3>問題にしてから覚える</h3>
+                <p>読んだだけで終わらせず、思い出す・解く・説明する形に変えます。</p>
+              </div>
+              <button class="primary-action" id="generateQuiz">問題カードを作る</button>
+            </article>
+
+            <article>
+              <p class="card-label">問題にする範囲</p>
+              <div class="subject-line">科目 <strong id="quizSubjectLabel">数学</strong></div>
+              <div class="tiny-input-row">
+                <label for="quizRange">今日の範囲</label>
+                <input id="quizRange" type="text" maxlength="60" placeholder="例: 数学ワーク p.24 / 英単語 day3" />
+              </div>
+              <div class="prompt-options">
+                <div>
+                  <p class="mini-label">問題数</p>
+                  <div class="count-pills" aria-label="問題数">
+                    <button class="pill is-selected" data-count="3">3問</button>
+                    <button class="pill" data-count="5">5問</button>
+                    <button class="pill" data-count="10">10問</button>
+                  </div>
+                </div>
+                <div>
+                  <p class="mini-label">種類</p>
+                  <div class="quiz-mode-pills" aria-label="問題の種類">
+                    <button class="pill is-selected" data-quiz-mode="memory">暗記問題</button>
+                    <button class="pill" data-quiz-mode="similar">類題</button>
+                    <button class="pill" data-quiz-mode="mixed">両方</button>
+                  </div>
+                </div>
+              </div>
+              <div class="nudge-box">
+                <strong>やり方</strong>
+                <span>まず自分で答える。わからない問題だけ答えを見る。最後にもう一回。</span>
+              </div>
+            </article>
+
+            <article>
+              <p class="card-label">AIに問題を作らせる文</p>
+              <textarea id="aiPrompt" rows="7" readonly></textarea>
+              <div class="data-actions">
+                <button class="secondary-action" id="makeAiPrompt">スクショ用の文を作る</button>
+                <button class="ghost-action" id="copyAiPrompt">コピー</button>
+                <button class="ghost-action" id="savePrompt">記録</button>
+              </div>
+              <p class="fine-print">教科書やワークのスクショをChatGPTなどに添付して、この文を貼ります。</p>
+            </article>
+
+            <article class="wide-panel">
+              <p class="card-label">問題カード</p>
+              <div id="quizList" class="quiz-list"></div>
+            </article>
+
+            <article class="wide-panel">
+              <p class="card-label">プロンプト記録</p>
+              <div id="promptHistory" class="history-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="play-view">
+          <div class="play-layout">
+            <article class="play-bank">
+              <p class="card-label">使える遊び時間</p>
+              <div class="bank-number"><span id="bankMinutes">0</span><small>分</small></div>
+              <p id="playRuleText">勉強10分で遊び5分。ゲーム、YouTube、テレビ、昼寝をまとめて扱います。</p>
+            </article>
+
+            <article>
+              <p class="card-label">遊び時間を使う</p>
+              <div class="activity-pills" aria-label="遊びの種類">
+                <button class="pill is-selected" data-activity="ゲーム">ゲーム</button>
+                <button class="pill" data-activity="YouTube">YouTube</button>
+                <button class="pill" data-activity="テレビ">テレビ</button>
+                <button class="pill" data-activity="昼寝">昼寝</button>
+              </div>
+              <div class="spend-grid">
+                <button data-spend="5">5分</button>
+                <button data-spend="10">10分</button>
+                <button data-spend="15">15分</button>
+                <button data-spend="30">30分</button>
+              </div>
+              <p class="fine-print">種類は分けて記録できますが、残り時間は全部まとめて「遊び時間」です。</p>
+            </article>
+
+            <article class="wide-panel">
+              <p class="card-label">遊び時間の履歴</p>
+              <div id="playHistory" class="history-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="settings-view">
+          <div class="settings-layout">
+            <article>
+              <p class="card-label">親子の約束</p>
+              <div class="form-row split">
+                <div>
+                  <label for="earnBase">勉強</label>
+                  <input id="earnBase" type="number" min="5" max="60" step="5" value="10" />
+                </div>
+                <div>
+                  <label for="earnPlay">遊び</label>
+                  <input id="earnPlay" type="number" min="1" max="30" step="1" value="5" />
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="dailyLimit">1日に使える遊び時間の上限</label>
+                <input id="dailyLimit" type="number" min="0" max="180" step="5" value="60" />
+              </div>
+              <button class="primary-action" id="saveSettings">保存</button>
+            </article>
+
+            <article>
+              <p class="card-label">運用メモ</p>
+              <ul class="rule-list">
+                <li>最初は10分で十分。続いたら15分、20分へ伸ばす。</li>
+                <li>気がそれても「気づけた」を成功に含める。</li>
+                <li>やった範囲は、ページや問題番号だけでよい。</li>
+                <li>「もう一回」は失敗ではなく、次に戻る場所の発見にする。</li>
+                <li>寝ながら勉強しない。机に座る、立って音読、歩いて暗記のどれかにする。</li>
+                <li>見るだけで終わらせず、問題にして思い出す時間を入れる。</li>
+                <li>遊び時間は、ゲーム・YouTube・テレビ・昼寝をまとめる。</li>
+                <li>できなかった日は叱るより、次の時間を短くする。</li>
+              </ul>
+            </article>
+
+            <article>
+              <p class="card-label">写真・スクショについて</p>
+              <ul class="rule-list">
+                <li>写真の自動送信は入れない。記録が重くなり、個人情報も増えやすい。</li>
+                <li>教科書やワークのスクショは、問題を作りたいときだけAIに添付する。</li>
+                <li>名前、学校名、顔、住所などが写らないようにする。</li>
+                <li>アプリには、作ったプロンプトと学習記録だけ残す。</li>
+              </ul>
+            </article>
+
+            <article class="install-panel">
+              <p class="card-label">iPhoneで使う</p>
+              <h3>ホーム画面に置くとアプリっぽく使えます</h3>
+              <ol class="install-list">
+                <li>iPhoneのSafariでこのページを開く。</li>
+                <li>共有ボタンから「ホーム画面に追加」を選ぶ。</li>
+                <li>Study Loopをタップして始める。</li>
+              </ol>
+              <p class="fine-print">記録はお子さんのiPhone内に保存されます。親へ自動送信はしません。</p>
+            </article>
+
+            <article class="wide-panel">
+              <p class="card-label">データ</p>
+              <div class="data-actions">
+                <button class="ghost-action" id="exportData">記録を書き出す</button>
+                <button class="danger-action" id="clearData">リセット</button>
+              </div>
+              <textarea id="dataOutput" rows="8" readonly placeholder="書き出した記録がここに表示されます。"></textarea>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
